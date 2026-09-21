@@ -39,6 +39,7 @@ export default function AssessPage() {
   const [batchLoading, setBatchLoading] = useState(false)
   const [batchError, setBatchError] = useState('')
   const [batchSuccess, setBatchSuccess] = useState('')
+  const [batchResults, setBatchResults] = useState<any[] | null>(null)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const updateField = (field: string, value: string | number) => {
@@ -110,6 +111,7 @@ export default function AssessPage() {
     setBatchLoading(true)
     setBatchError('')
     setBatchSuccess('')
+    setBatchResults(null)
 
     Papa.parse(file, {
       header: true,
@@ -149,6 +151,7 @@ export default function AssessPage() {
           link.click();
           document.body.removeChild(link);
 
+          setBatchResults(processedData)
           setBatchSuccess(`Successfully processed and downloaded predictions for ${data.length} records.`)
         } catch (err: any) {
           setBatchError(err.message || 'Failed to process the dataset. Ensure it matches the expected Telco Churn CSV format.')
@@ -318,50 +321,127 @@ export default function AssessPage() {
           </div>
         </>
       ) : (
-        <div className="bg-white p-8 sm:p-12 rounded-xl border border-gray-200 shadow-sm text-center">
-          <Upload className="w-12 h-12 text-gray-300 mx-auto mb-4" strokeWidth={1} />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Upload Dataset</h2>
-          <p className="text-sm text-gray-500 mb-8 max-w-md mx-auto">
-            Upload a standard CSV file with customer records. The system will process each row and return a downloadable CSV with predicted churn probability and risk drivers appended.
-          </p>
-          
-          <input 
-            type="file" 
-            accept=".csv" 
-            className="hidden" 
-            ref={fileInputRef}
-            onChange={handleBatchUpload}
-          />
-          
-          <button 
-            onClick={() => fileInputRef.current?.click()}
-            disabled={batchLoading}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white font-medium rounded-md transition-colors disabled:opacity-70"
-          >
-            {batchLoading ? (
-              <><Loader2 className="w-4 h-4 animate-spin" /> Processing dataset...</>
-            ) : (
-              <><FileDown className="w-4 h-4" /> Select CSV File</>
-            )}
-          </button>
-
-          {batchError && (
-            <div className="mt-6 p-4 bg-red-50 text-red-700 text-sm rounded-md border border-red-100 max-w-lg mx-auto text-left flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {batchError}
+        batchResults ? (
+          <div className="bg-white p-8 rounded-xl border border-gray-200 shadow-sm animate-in fade-in zoom-in-95 duration-300">
+            <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-6 border-b border-gray-100 gap-4">
+              <div>
+                <h2 className="text-2xl font-serif text-gray-900 mb-1">Batch Processing Complete</h2>
+                <p className="text-gray-500 text-sm">Successfully analyzed {batchResults.length.toLocaleString()} records.</p>
+              </div>
+              <div className="flex gap-3">
+                <button 
+                  onClick={() => setBatchResults(null)}
+                  className="px-4 py-2 bg-gray-50 text-gray-700 font-medium text-sm rounded-md border border-gray-200 hover:bg-gray-100 transition-colors"
+                >
+                  Upload New File
+                </button>
+                <button 
+                  onClick={() => {
+                    const csv = Papa.unparse(batchResults);
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.setAttribute('download', `Predictions_Batch.csv`);
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                  }}
+                  className="px-4 py-2 bg-gray-900 text-white font-medium text-sm rounded-md hover:bg-gray-800 transition-colors flex items-center gap-2"
+                >
+                  <FileDown className="w-4 h-4" /> Download Predictions
+                </button>
+              </div>
             </div>
-          )}
 
-          {batchSuccess && (
-            <div className="mt-6 p-4 bg-green-50 text-green-700 text-sm rounded-md border border-green-100 max-w-lg mx-auto text-left">
-              {batchSuccess}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+              <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-2">High Risk Accounts</div>
+                <div className="text-3xl font-serif text-red-700">{batchResults.filter(r => r.Predicted_Risk_Level === 'High').length.toLocaleString()}</div>
+              </div>
+              <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-2">Medium Risk Accounts</div>
+                <div className="text-3xl font-serif text-orange-600">{batchResults.filter(r => r.Predicted_Risk_Level === 'Medium').length.toLocaleString()}</div>
+              </div>
+              <div className="p-6 bg-white rounded-xl border border-gray-200 shadow-sm">
+                <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-2">Stable Accounts</div>
+                <div className="text-3xl font-serif text-green-700">{batchResults.filter(r => r.Predicted_Risk_Level === 'Low').length.toLocaleString()}</div>
+              </div>
             </div>
-          )}
-          
-          <div className="mt-12 text-left bg-gray-50 p-6 rounded-lg border border-gray-100">
-            <h3 className="text-sm font-semibold text-gray-900 mb-2">Required CSV Format</h3>
-            <p className="text-xs text-gray-500 mb-4">Your CSV must include columns matching the model's expected features (e.g., tenure, MonthlyCharges, InternetService). Check the <a href="/dataset" className="text-blue-600 hover:underline">Training Dataset</a> page for the exact schema.</p>
+
+            <h3 className="text-sm font-semibold text-gray-900 mb-4">Preview (First 5 records)</h3>
+            <div className="overflow-x-auto rounded-lg border border-gray-200 mb-4">
+              <table className="w-full text-left text-sm whitespace-nowrap">
+                <thead className="bg-gray-50 border-b border-gray-200">
+                  <tr>
+                    <th className="px-4 py-3 font-medium text-gray-500">Customer ID / Row</th>
+                    <th className="px-4 py-3 font-medium text-gray-500">Predicted Risk</th>
+                    <th className="px-4 py-3 font-medium text-gray-500">Probability</th>
+                    <th className="px-4 py-3 font-medium text-gray-500">Primary Driver</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {batchResults.slice(0, 5).map((row, i) => (
+                    <tr key={i} className="hover:bg-gray-50/50">
+                      <td className="px-4 py-3 text-gray-900 font-mono text-xs">{row.customerID || `Row ${i+1}`}</td>
+                      <td className="px-4 py-3">
+                        <span className={cn(
+                          "px-2.5 py-1 rounded-full text-xs font-medium border",
+                          row.Predicted_Risk_Level === 'High' ? "bg-red-50 text-red-700 border-red-200" :
+                          row.Predicted_Risk_Level === 'Medium' ? "bg-orange-50 text-orange-700 border-orange-200" :
+                          "bg-green-50 text-green-700 border-green-200"
+                        )}>
+                          {row.Predicted_Risk_Level}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-gray-600">{row.Predicted_Churn_Probability}</td>
+                      <td className="px-4 py-3 text-gray-500 text-xs truncate max-w-[250px]">{row.Primary_Risk_Driver}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="bg-white p-8 sm:p-12 rounded-xl border border-gray-200 shadow-sm text-center">
+            <Upload className="w-12 h-12 text-gray-300 mx-auto mb-4" strokeWidth={1} />
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">Upload Dataset</h2>
+            <p className="text-sm text-gray-500 mb-8 max-w-md mx-auto">
+              Upload a standard CSV file with customer records. The system will process each row and return a downloadable CSV with predicted churn probability and risk drivers appended.
+            </p>
+            
+            <input 
+              type="file" 
+              accept=".csv" 
+              className="hidden" 
+              ref={fileInputRef}
+              onChange={handleBatchUpload}
+            />
+            
+            <button 
+              onClick={() => fileInputRef.current?.click()}
+              disabled={batchLoading}
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-gray-900 hover:bg-gray-800 text-white font-medium rounded-md transition-colors disabled:opacity-70"
+            >
+              {batchLoading ? (
+                <><Loader2 className="w-4 h-4 animate-spin" /> Processing dataset...</>
+              ) : (
+                <><FileDown className="w-4 h-4" /> Select CSV File</>
+              )}
+            </button>
+  
+            {batchError && (
+              <div className="mt-6 p-4 bg-red-50 text-red-700 text-sm rounded-md border border-red-100 max-w-lg mx-auto text-left flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" /> {batchError}
+              </div>
+            )}
+            
+            <div className="mt-12 text-left bg-gray-50 p-6 rounded-lg border border-gray-100">
+              <h3 className="text-sm font-semibold text-gray-900 mb-2">Required CSV Format</h3>
+              <p className="text-xs text-gray-500 mb-4">Your CSV must include columns matching the model's expected features (e.g., tenure, MonthlyCharges, InternetService). Check the <a href="/dataset" className="text-blue-600 hover:underline">Training Dataset</a> page for the exact schema.</p>
+            </div>
+          </div>
+        )
       )}
 
     </div>
