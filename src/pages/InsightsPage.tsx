@@ -1,6 +1,6 @@
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie } from 'recharts'
 import insightsData from '../data/insights.json'
-import { Users, AlertOctagon, TrendingUp, DollarSign } from 'lucide-react'
+import { Users, AlertOctagon, TrendingUp, DollarSign, ArrowRight } from 'lucide-react'
 
 export default function InsightsPage() {
   
@@ -152,45 +152,56 @@ export default function InsightsPage() {
 
       </div>
 
-      {/* Customer Segments */}
-      <div className="mt-16">
-        <div className="mb-8">
-          <h2 className="text-2xl font-serif italic text-gray-900 mb-2">Customer Risk Segments</h2>
-          <p className="text-gray-500 text-sm">Strategic approaches based on probability and financial exposure.</p>
+      {/* Customer Risk Segments */}
+      <div className="mt-20 border-t border-gray-100 pt-16">
+        <div className="text-center mb-12">
+          <h2 className="text-3xl font-serif italic text-gray-900 mb-3">Customer Risk Segments</h2>
+          <p className="text-gray-500 text-sm max-w-xl mx-auto leading-relaxed">
+            Strategic retention approaches based on probability and financial exposure.
+          </p>
         </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           
-          <div className="bg-white p-8 rounded-xl border-t-4 border-t-red-600 border-l border-r border-b border-gray-200 shadow-sm flex flex-col h-full">
-            <h3 className="font-semibold text-lg text-gray-900 mb-3 font-serif">High Risk</h3>
-            <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-4">Probability &gt; 66%</div>
-            <p className="text-sm text-gray-600 leading-relaxed mb-6 flex-1">
-              Prime candidates for immediate, high-touch retention offers. These accounts are showing strong historical patterns of imminent cancellation.
+          <div className="flex flex-col">
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
+              <div className="w-2.5 h-2.5 rounded-full bg-red-600"></div>
+              <h3 className="font-serif text-xl text-gray-900">High Risk</h3>
+            </div>
+            <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-4">Probability &gt; 66%</div>
+            <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">
+              Prime candidates for immediate, high-touch retention offers. These accounts exhibit strong historical patterns of imminent cancellation and require immediate intervention.
             </p>
-            <div className="text-sm font-medium text-red-700 bg-red-50 px-4 py-2 rounded-md inline-flex self-start">
-              Immediate Intervention
+            <div className="text-xs font-medium text-gray-900 uppercase tracking-widest flex items-center gap-2">
+              Action Required <ArrowRight className="w-3 h-3" />
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-xl border-t-4 border-t-orange-500 border-l border-r border-b border-gray-200 shadow-sm flex flex-col h-full">
-            <h3 className="font-semibold text-lg text-gray-900 mb-3 font-serif">Medium Risk</h3>
-            <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-4">Probability 34% - 66%</div>
-            <p className="text-sm text-gray-600 leading-relaxed mb-6 flex-1">
-              Accounts exhibiting mixed signals. Focus on targeted service check-ins and automated engagement campaigns to stabilize the relationship.
+          <div className="flex flex-col">
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
+              <div className="w-2.5 h-2.5 rounded-full bg-orange-500"></div>
+              <h3 className="font-serif text-xl text-gray-900">Medium Risk</h3>
+            </div>
+            <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-4">Probability 34% - 66%</div>
+            <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">
+              Accounts exhibiting mixed signals. Focus on targeted service check-ins, automated engagement campaigns, and resolving minor frictions to stabilize the relationship.
             </p>
-            <div className="text-sm font-medium text-orange-700 bg-orange-50 px-4 py-2 rounded-md inline-flex self-start">
-              Targeted Engagement
+            <div className="text-xs font-medium text-gray-900 uppercase tracking-widest flex items-center gap-2">
+              Targeted Engagement <ArrowRight className="w-3 h-3" />
             </div>
           </div>
 
-          <div className="bg-white p-8 rounded-xl border-t-4 border-t-green-600 border-l border-r border-b border-gray-200 shadow-sm flex flex-col h-full">
-            <h3 className="font-semibold text-lg text-gray-900 mb-3 font-serif">Stable Base</h3>
-            <div className="text-xs font-medium text-gray-500 uppercase tracking-widest mb-4">Probability &lt; 34%</div>
-            <p className="text-sm text-gray-600 leading-relaxed mb-6 flex-1">
-              Core predictable revenue stream showing high loyalty indicators. Ideal segment for upselling new services and cross-selling.
+          <div className="flex flex-col">
+            <div className="flex items-center gap-3 mb-4 pb-4 border-b border-gray-100">
+              <div className="w-2.5 h-2.5 rounded-full bg-green-600"></div>
+              <h3 className="font-serif text-xl text-gray-900">Stable Base</h3>
+            </div>
+            <div className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-4">Probability &lt; 34%</div>
+            <p className="text-sm text-gray-500 leading-relaxed mb-6 flex-1">
+              Core predictable revenue stream showing high loyalty indicators. This is the ideal segment for upselling new services, cross-selling, and loyalty rewards.
             </p>
-            <div className="text-sm font-medium text-green-700 bg-green-50 px-4 py-2 rounded-md inline-flex self-start">
-              Upsell & Maintain
+            <div className="text-xs font-medium text-gray-900 uppercase tracking-widest flex items-center gap-2">
+              Upsell & Maintain <ArrowRight className="w-3 h-3" />
             </div>
           </div>
 

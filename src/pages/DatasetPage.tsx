@@ -25,20 +25,41 @@ export default function DatasetPage() {
   return (
     <div className="max-w-6xl mx-auto pb-20 animate-in fade-in duration-500 font-sans">
       
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-6 border-b border-gray-100">
-        <div>
-          <h1 className="text-3xl font-semibold tracking-tight text-gray-900 mb-2">Training Dataset</h1>
-          <p className="text-gray-500 text-sm">Explore the historical customer records used to train the RetainAI model.</p>
-        </div>
+      <div className="flex flex-col mb-12">
+        <h1 className="text-4xl font-serif italic text-gray-900 mb-3 tracking-tight">Dataset Access</h1>
+        <p className="text-gray-500 text-lg mb-8 max-w-2xl">Download the historical training data to review our model's foundations, or grab the evaluation batch to test the prediction engine.</p>
         
-        <a 
-          href="/dataset.csv" 
-          download="Telco_Customer_Churn.csv"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-gray-700 border border-gray-200 font-medium text-sm rounded-md transition-colors hover:bg-gray-50 shrink-0"
-        >
-          <Download className="w-4 h-4" />
-          Download CSV
-        </a>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="bg-gray-900 rounded-xl p-6 border border-gray-900 text-white flex flex-col items-start justify-between shadow-sm">
+            <div className="mb-6">
+              <h3 className="text-lg font-serif mb-1">Historical Training Dataset</h3>
+              <p className="text-sm text-gray-400">7,043 records with Churn labels included.</p>
+            </div>
+            <a 
+              href="/dataset.csv" 
+              download="Telco_Training_Dataset.csv"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-white text-gray-900 font-medium text-sm rounded-md transition-colors hover:bg-gray-100 w-full"
+            >
+              <Download className="w-4 h-4" />
+              Download Training Data (CSV)
+            </a>
+          </div>
+
+          <div className="bg-white rounded-xl p-6 border border-gray-200 flex flex-col items-start justify-between shadow-sm">
+            <div className="mb-6">
+              <h3 className="text-lg font-serif text-gray-900 mb-1">Unlabeled Evaluation Batch</h3>
+              <p className="text-sm text-gray-500">100 anonymized records for testing batch prediction.</p>
+            </div>
+            <a 
+              href="/evaluation_dataset.csv" 
+              download="Telco_Evaluation_Batch.csv"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-gray-50 text-gray-900 border border-gray-200 font-medium text-sm rounded-md transition-colors hover:bg-gray-100 w-full"
+            >
+              <Download className="w-4 h-4" />
+              Download Test Batch (CSV)
+            </a>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
