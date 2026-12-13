@@ -43,6 +43,9 @@ def inject_premium_theme() -> None:
     st.markdown(
         """
         <style>
+        #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"] {
+            display: none !important;
+        }
         .stApp {
             background-color: #F8FAFC;
             color: #0F172A;
