@@ -35,6 +35,89 @@ DATA_PATH = ROOT / "data" / "loan_portfolio.csv"
 MODEL_PATH = ROOT / "models" / "credit_risk_model.joblib"
 METRICS_PATH = ROOT / "models" / "metrics.json"
 
+px.defaults.template = "plotly_white"
+
+
+def inject_premium_theme() -> None:
+    """Apply crisp light-mode fintech styling across metrics, tabs, and cards."""
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            background-color: #F8FAFC;
+            color: #0F172A;
+        }
+        .block-container {
+            padding-top: 1.75rem;
+            padding-bottom: 2.5rem;
+            max-width: 1280px;
+        }
+        .hero-banner {
+            background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 100%);
+            border: 1px solid #DBEAFE;
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+        }
+        .hero-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: #0F172A;
+            margin: 0;
+            letter-spacing: -0.02em;
+        }
+        .hero-subtitle {
+            font-size: 0.95rem;
+            color: #475569;
+            margin: 0.3rem 0 0 0;
+        }
+        [data-testid="stMetric"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 0.95rem 1.1rem;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+        }
+        [data-testid="stMetricLabel"] {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748B;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.55rem;
+            font-weight: 700;
+            color: #0F172A;
+        }
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 0.4rem;
+            background-color: #FFFFFF;
+            padding: 0.35rem;
+            border-radius: 12px;
+            border: 1px solid #E2E8F0;
+        }
+        .stTabs [data-baseweb="tab"] {
+            border-radius: 8px;
+            padding: 0.45rem 0.95rem;
+            font-weight: 600;
+            color: #475569;
+        }
+        .stTabs [aria-selected="true"] {
+            background-color: #EFF6FF !important;
+            color: #1D4ED8 !important;
+        }
+        [data-testid="stForm"] {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 14px;
+            padding: 1.25rem;
+            box-shadow: 0 1px 6px rgba(15, 23, 42, 0.03);
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 def format_inr(amount: float) -> str:
     """Format INR values cleanly in Cr / L / standard notation."""
@@ -405,8 +488,16 @@ def main() -> None:
         page_icon="🏦",
         layout="wide",
     )
-    st.title("Credit Risk & Loan Default Scoring Engine")
-    st.caption("Basel-Aligned PD Modeling, Expected Loss (EL) & Risk-Based Pricing Platform")
+    inject_premium_theme()
+    st.markdown(
+        """
+        <div class="hero-banner">
+            <h1 class="hero-title">Credit Risk &amp; Loan Default Scoring Engine</h1>
+            <p class="hero-subtitle">Basel-Aligned Probability of Default (PD) Modeling, Expected Loss (EL) &amp; Risk-Based Pricing Platform</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     scored_df, model, metrics = load_assets()
 
